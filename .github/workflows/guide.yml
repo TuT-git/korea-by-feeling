@@ -1,0 +1,82 @@
+name: Korea by Feeling
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm test
+      - name: Mark the verified release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: node -e "require('node:fs').writeFileSync('field-guide/release.json', JSON.stringify({commit:process.env.GITHUB_SHA}))"
+      - name: Upload only the public app
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: field-guide
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Skip outdated builds
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy the checked build
+        id: deployment
+        if: steps.head.outputs.current == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify live release.json and app files
+        if: steps.head.outputs.current == 'true'
+        env:
+          HOME_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${HOME_URL%/}"
+          for i in {1..18}; do
+            if curl -fsSL --max-time 10 "$base/release.json?rev=$GITHUB_SHA&attempt=$i" | jq -e --arg sha "$GITHUB_SHA" '.commit == $sha'; then
+              curl -fsSL --retry 3 "$base/?rev=$GITHUB_SHA" -o index.html
+              grep -F 'Korea by Feeling' index.html
+              curl -fsSL --retry 3 "$base/data.js?rev=$GITHUB_SHA" -o data.js
+              grep -Fq 'walk-jung' data.js
+              curl -fsSL --retry 3 "$base/journal.css?rev=$GITHUB_SHA" -o journal.css
+              grep -Fq '.cityMap' journal.css
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

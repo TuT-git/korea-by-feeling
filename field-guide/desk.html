@@ -1,0 +1,80 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>서울 동네 조사 현황 · Korea by Feeling</title><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="seoul.css">
+<style>
+.board{margin:38px auto 12px}.board h1{font-size:2.25rem}.navrow{display:flex;flex-wrap:wrap;gap:9px;margin:24px 0 16px}.navrow button{padding:8px 13px;border-radius:8px;border:1px solid var(--line)}
+.navrow button[aria-pressed=true]{background:var(--blue);color:white}.filters{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:23px 0}.filters input,.filters select{padding:9px;border:1px solid var(--line);border-radius:6px;max-width:100%;background:white}.filters span{margin-left:auto}
+.row{display:grid;grid-template-columns:1.25fr 1.2fr 1.2fr 1.05fr 1.6fr;gap:15px;padding:17px 6px;border-bottom:1px solid var(--line);font-size:.94rem;color:var(--dim);align-items:center}
+.row strong{color:var(--ink)}.row a{color:var(--blue);font-weight:600}.row.title{font-weight:650;background:#eaeff9;color:var(--ink)}.pending{color:#777d84}
+details{margin:20px 0}summary{cursor:pointer;color:var(--blue);font-weight:650}li{margin:9px 0}
+@media(max-width:760px){.row{grid-template-columns:1fr 1fr;gap:7px;font-size:.9rem}.row.title{display:none}.row>*:last-child{grid-column:1/-1}.navrow{gap:6px}.navrow button{padding:5px 8px}.filters span{margin-left:0}.bar{flex-wrap:wrap}.bar a{font-size:.91rem}}
+
+.row{grid-template-columns:1.05fr 1.25fr .95fr .85fr 2.25fr}.row small{display:block}
+.row>*{min-width:0}.filters{gap:9px;align-items:center}.board h1{margin-bottom:12px}.board>p{max-width:860px}.tools{display:flex;flex-wrap:wrap;gap:10px;margin-block:19px}.outline{display:inline-flex;align-items:center}
+details a{color:var(--blue);font-weight:600}.board{padding-bottom:45px}
+@media(max-width:760px){.row{grid-template-columns:1fr 1fr;gap:9px}.board h1{font-size:1.85rem}.row span:before{content:attr(data-field);display:block;font-size:.78rem;color:#687770}.row strong{grid-column:1/-1}}
+body{--blue:#154fc3;--ink:#171a20;--dim:#4b5261;--line:#d7d9d7;background:#f9f8f4}
+.word{font-family:Georgia,serif;font-weight:700;letter-spacing:-.055em}
+.board h1{letter-spacing:-.055em}.row:not(.title):hover{background:#f1f3f8}.row.title{position:sticky;top:0}
+.navrow button{border-radius:25px}.navrow button[aria-pressed=true]{background:var(--blue)}
+</style></head><body><header><div class="wrap bar"><a class="word" href="index.html">Korea by Feeling</a><a href="index.html">여행자 화면 →</a></div></header>
+<main class="wrap board"><span class="location">서울 · 2026년 12월 20일 기준</span><h1>서울 동네 조사 현황</h1>
+<p id="counts"></p><p>75개 코스에 들어간 식당과 카페 150곳은 각각 두 후기 서비스에서 실제 재방문 기록을 확인했습니다. 예상 도보 시간에는 대기·식사·관람 시간이 빠져 있습니다. 코스에 들어간 장소와 주변 시설 후보를 구분했습니다. 같은 법정동을 공유하는 행정동에는 같은 후보가 나타날 수 있습니다.</p>
+<div class="tools"><a class="outline" href="seoul-walks.csv" download>서울 도보 코스 전체 CSV ↓</a><a class="outline" href="seoul.csv" download>서울 추천 장소 CSV ↓</a><a class="outline" href="gangneung-50.csv" download>강릉 50곳 CSV ↓</a><button id="export" class="primary">현재 목록 CSV ↓</button></div>
+<details><summary>조사 기준과 공식 자료 보기</summary>
+<ul><li>도보 거리는 2026년 12월 19일 지도 자료에서 구간별 대표 지점을 연결해 추정했습니다. 분당 67m로 계산하고 매 구간을 분 단위로 올림했습니다. 실제 출입구와 공사·횡단 여건에 따라 달라집니다. 지도 데이터 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a>.</li><li><a href="https://www.seoul.go.kr/seoul/autonomy_sub.do">서울시 자치구별 동 현황</a>에서 25개 구와 427개 행정동을 확인했습니다. 여행자용 동네 분류는 실제 동선에 따라 행정동과 다를 수 있습니다.</li>
+<li><a href="https://data.seoul.go.kr/dataList/OA-22172/S/1/datasetView.do">서울시 상권분석서비스 점포 자료</a> 2025년 4분기 외식 10개 업종을 합산했습니다. 커피·음료는 그중 한 업종입니다. 구역 코드가 맞지 않는 동은 값 없이 남겼습니다. 현재 영업 점포 수와 단골 비율에 대한 자료는 아닙니다.</li>
+<li>서울특별시의 <a href="https://data.seoul.go.kr/dataList/OA-394/S/1/datasetView.do">주요 공원현황</a>과 <a href="https://data.seoul.go.kr/dataList/OA-1176/S/1/datasetView.do">전통시장 현황</a> 2026년 하반기 자료를 사용했습니다. 서울 외 공원을 제외했고, 시장·상점가는 지번의 법정동으로 연결했습니다. 공원은 대표 좌표가 해당 자치구에 들어오는 경우에 연결했습니다. 동을 특정할 수 없는 항목은 구별 목록에서 확인할 수 있습니다. 여러 구에 걸친 북한산국립공원은 대표 주소의 첫 자치구에 표시했습니다. 시장 자료는 서울시 제공, 공공누리 제1유형으로 주소와 형식을 정리했습니다.</li>
+<li>일부 서비스가 수집한 블로그 방문기는 다른 서비스의 같은 글과 중복 집계하지 않았습니다. 실제로 다시 방문한 기록을 확인하고 재방문 의향은 제외했습니다. 직접 시식, 이용 고객 전체에 대한 통계, 실시간 영업 여부는 확인 범위에 포함되지 않습니다.</li></ul></details>
+<div class="navrow" id="areas"></div>
+<div class="filters"><select id="status"><option value="coverage">행정동 조사</option><option value="summary">25구별 요약</option><option value="legs">도보 경로</option><option value="places">추천 장소</option><option value="food">식당·카페</option><option value="catalog">시장·공원 후보</option><option value="all">기존 전국 조사 구역</option></select><input id="search" type="search" aria-label="조사 지역 검색" placeholder="동네나 장소 찾기"><span class="small" id="count"></span></div>
+<div id="columns"></div><div id="rows"></div></main>
+<script src="data.js"></script><script>
+const {walks,coverage,catalog,places,atlas}=GUIDE,el=id=>document.getElementById(id);
+const seoul=places.filter(p=>p.gu), names=new Map(catalog.map(p=>[p.id,p.name]));
+const districts=walks.filter(w=>w.primary);
+el('counts').textContent=districts.length+'개 구 · 행정동 '+coverage.length+'개 · 여행 동네 '+new Set(seoul.map(p=>p.zone)).size+'개 · 산책 '+walks.length+'코스 · 추천 '+seoul.length+'곳 (식당·카페 '+seoul.filter(p=>p.menu).length+'곳) · 서울시 등록 시장·상점가·공원 '+catalog.length+'건';
+let area='',result=[],header=[];
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function draw(){
+ const mode=el('status').value, q=el('search').value.toLowerCase().trim();
+ const regions=mode==='all'?Object.keys(atlas):districts.map(w=>w.gu).sort((a,b)=>a.localeCompare(b,'ko'));
+ el('areas').innerHTML=['',...regions].map(g=>`<button data-a="${g}" aria-pressed="${area===g}">${g||'전체'}</button>`).join('');
+ let data=[];
+ if(mode==='coverage'){
+  header=['구','행정동','외식 점포 (2025년 4분기)','그중 커피·음료','시장·공원 후보 및 검토 결과'];
+  data=coverage.map(r=>({row:[r.gu,r.dong,r.dining??'코드 변경',r.coffee??'코드 변경',r.ids.map(k=>names.get(k)).join(' · ')||'연결 후보 없음 · 상권 자료 확인']}));
+ }else if(mode==='legs'){
+  header=['구','도보 산책','예상 거리 / 도보','식당·카페','경유 순서'];
+  data=walks.map(w=>{
+    const list=w.route.map(k=>seoul.find(p=>p.id===k));
+    return {id:w.id,row:[w.gu,w.area+' · '+w.title,Math.round(w.meters/10)*10+'m / '+w.minutes+'분',list.filter(p=>p.menu).map(p=>p.name[0]+' (재방문 언급 '+p.repeatSources+'개 플랫폼'+')').join(' · '),list.map(p=>p.name[0]).join(' → ')]};
+  });
+ }else if(mode==='summary'){
+  header=['구','산책 코스','행정동 / 여행 동네','추천 / 식당·카페','두 플랫폼에서 재방문 확인'];
+  data=districts.map(w=>{
+    const peers=walks.filter(v=>v.gu===w.gu);
+    const ps=seoul.filter(p=>p.gu===w.gu);
+    return {peers,row:[w.gu,peers.map(v=>v.area+' · '+v.title).join(' / '),coverage.filter(r=>r.gu===w.gu).length+'개 / '+new Set(ps.map(p=>p.area)).size+'개',ps.length+'곳 / '+ps.filter(p=>p.menu).length+'곳',ps.filter(p=>p.repeatSources>=2).map(p=>p.name[0]).join(' · ')||'없음']};
+  });
+ }else if(mode==='catalog'){
+  header=['구','시설명','유형','동명','소재지'];data=catalog.map(p=>({row:[p.gu,p.name,p.type,p.area||'확인 필요',p.address]}));
+ }else if(mode==='all'){
+  header=['권역','구역','추천 수','검토','장소'];data=Object.entries(atlas).flatMap(([key,zones])=>zones.map(z=>{const list=places.filter(p=>p.region===key&&p.zone===z);return {row:[key,z.replace('/',' · '),list.length,list.length?'자료 있음':'조사 대기',list.map(p=>p.name[0]).join(' · ')||'—']}}));
+ }else{
+  header=['구','장소','동네','외부 안내','재방문 근거 또는 주의사항'];
+  data=seoul.filter(p=>mode!=='food'||p.repeat).map(p=>({id:p.id,row:[p.gu,p.name[0],p.area,p.refs.length?'공식 자료 '+p.refs.length+'건':'별도 링크 없음',p.repeat?'플랫폼 '+p.checkedSources+'곳 중 '+p.repeatSources+'곳에서 재방문 확인 · '+p.repeat[0]:p.warning[0]]}));
+ }
+ const rows=data.filter(({row})=>(!area||area===row[0])&&row.join(' ').toLowerCase().includes(q));
+ result=rows.map(v=>v.row);
+ el('count').textContent=result.length+'건';
+ el('columns').innerHTML='<div class="row title">'+header.map(v=>'<b>'+v+'</b>').join('')+'</div>';
+ el('rows').innerHTML=rows.map(({id,row,peers})=>`<div class="row"><strong>${esc(row[0])}</strong>${row.slice(1).map((c,i)=>`<span data-field="${header[i+1]}">${!i&&peers?peers.map(v=>`<a href="index.html#${v.id}">${esc(v.area)} ↗</a>`).join('<br>'):!i&&id?`<a href="index.html#${id}">${esc(c)} ↗</a>`:esc(c)}</span>`).join('')}</div>`).join('')||'<p>조건에 맞는 곳이 없습니다.</p>';
+}
+el('export').onclick=()=>{
+ const csv=[header,...result].map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-]/,x=>"'"+x).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));link.download='seoul-'+el('status').value+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+};
+el('search').oninput=draw;
+el('status').onchange=()=>{area='';el('search').value='';draw()};
+el('areas').onclick=e=>{if(e.target.dataset.a!==undefined){area=e.target.dataset.a;el('search').value='';draw()}};
+draw();
+</script></body></html>

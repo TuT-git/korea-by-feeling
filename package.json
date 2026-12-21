@@ -1,0 +1,14 @@
+{
+  "name": "korea-by-feeling",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/pages.test.cjs test/workflow.test.cjs && node test/field-browser.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1"
+  }
+}
